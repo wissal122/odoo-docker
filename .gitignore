@@ -1,0 +1,26 @@
+# Python / Odoo
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+*.log
+*.sqlite3
+
+# macOS
+.DS_Store
+
+# Virtualenv / env
+venv/
+.env
+.env.*
+
+# Docker volumes / runtime data
+odoo-web-data/
+odoo-db-data/
+
+# Editor
+.vscode/
+.idea/
+
+# Do not commit config with passwords
+config/odoo.conf

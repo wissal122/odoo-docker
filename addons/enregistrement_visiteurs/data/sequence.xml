@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="seq_enregistrement_visiteur" model="ir.sequence">
+    <field name="name">Visiteur</field>
+    <field name="code">enregistrement.visiteur</field>
+    <field name="prefix">VIS/</field>
+    <field name="padding">4</field>
+    <field name="number_increment">1</field>
+  </record>
+</odoo>

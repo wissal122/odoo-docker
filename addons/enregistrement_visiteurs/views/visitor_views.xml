@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_enregistrement_visiteur_tree" model="ir.ui.view">
+    <field name="name">enregistrement.visiteur.tree</field>
+    <field name="model">enregistrement.visiteur</field>
+    <field name="arch" type="xml">
+      <tree string="Visiteurs">
+        <field name="name"/>
+        <field name="first_name"/>
+        <field name="last_name"/>
+        <field name="host_id"/>
+        <field name="check_in"/>
+        <field name="check_out"/>
+        <field name="state"/>
+      </tree>
+    </field>
+  </record>
+
+  <record id="view_enregistrement_visiteur_form" model="ir.ui.view">
+    <field name="name">enregistrement.visiteur.form</field>
+    <field name="model">enregistrement.visiteur</field>
+    <field name="arch" type="xml">
+      <form string="Visiteur">
+        <sheet>
+          <group>
+            <field name="name" readonly="1"/>
+            <field name="first_name"/>
+            <field name="last_name"/>
+            <field name="email"/>
+            <field name="phone"/>
+            <field name="document_id"/>
+            <field name="vehicle"/>
+            <field name="host_id"/>
+            <field name="company_id"/>
+          </group>
+          <group>
+            <field name="check_in"/>
+            <field name="check_out"/>
+            <field name="state"/>
+            <field name="note"/>
+          </group>
+        </sheet>
+        <footer>
+          <button string="Enregistrer" type="object" name="action_check_in" states="draft" class="btn-primary"/>
+          <button string="Partir" type="object" name="action_check_out" states="checked_in"/>
+          <button string="Fermer" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_enregistrement_visiteur" model="ir.actions.act_window">
+    <field name="name">Visiteurs</field>
+    <field name="res_model">enregistrement.visiteur</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+
+  <menuitem id="menu_enregistrement_root" name="Enregistrement"/>
+  <menuitem id="menu_enregistrement_visiteurs" name="Visiteurs" parent="menu_enregistrement_root" action="action_enregistrement_visiteur"/>
+
+</odoo>

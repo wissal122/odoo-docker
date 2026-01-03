@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_attestation" model="ir.actions.act_window">
+        <field name="name">Gestion des Attestations</field>
+        <field name="res_model">attestation</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_employee_id': uid}</field>
+    </record>
+
+    <menuitem id="menu_attestation_root" name="Gestion des Attestations" sequence="10"/>
+    
+    <menuitem id="menu_attestation_main" 
+              name="Attestations Générées" 
+              parent="menu_attestation_root" 
+              action="action_attestation" 
+              sequence="10"/>
+
+    <record id="view_attestation_tree" model="ir.ui.view">
+        <field name="name">attestation.tree</field>
+        <field name="model">attestation</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'validated'" 
+                  decoration-info="state == 'generated'"
+                  decoration-muted="state == 'draft'"
+                  decoration-primary="state == 'sent'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="attestation_type"/>
+                <field name="generation_date"/>
+                <field name="language"/>
+                <field name="state" widget="badge" 
+                       decoration-success="state == 'validated'"
+                       decoration-info="state == 'generated'"
+                       decoration-primary="state == 'sent'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_attestation_form" model="ir.ui.view">
+        <field name="name">attestation.form</field>
+        <field name="model">attestation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate" string="Générer" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_validate" string="Valider" type="object" 
+                            class="oe_highlight" invisible="state != 'generated'"
+                            groups="base.group_user"/>
+                    <button name="action_send" string="Marquer comme Envoyée" type="object" 
+                            invisible="state != 'validated'"
+                            groups="base.group_user"/>
+                    <button name="action_download_pdf" string="Télécharger PDF" type="object" 
+                            invisible="state == 'draft' or not pdf_file"
+                            class="btn-secondary"/>
+                    <button name="action_reset_to_draft" string="Remettre en brouillon" type="object" 
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,generated,validated"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="generation_date" readonly="state != 'draft'"/>
+                            <field name="validator_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="attestation_type" readonly="state != 'draft'"/>
+                            <field name="language" readonly="state != 'draft'"/>
+                            <field name="template_name" readonly="state != 'draft'"/>
+                            <field name="pdf_filename" invisible="not pdf_file"/>
+                        </group>
+                    </group>
+                    <group string="Objet/Motif">
+                        <field name="purpose" readonly="state != 'draft'" 
+                               placeholder="Indiquez l'objet ou le motif de cette attestation..."/>
+                    </group>
+                    <notebook>
+                        <page string="Contenu de l'Attestation" name="content">
+                            <field name="content" readonly="state == 'validated' or state == 'sent'" 
+                                   widget="html" 
+                                   placeholder="Rédigez le contenu de l'attestation ici..."/>
+                        </page>
+                        <page string="Fichier PDF" name="pdf" invisible="not pdf_file">
+                            <group>
+                                <field name="pdf_file" readonly="1" filename="pdf_filename"/>
+                                <field name="pdf_generation_date" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Validation" name="validation" invisible="state == 'draft'">
+                            <group>
+                                <field name="validator_comment" readonly="state not in ['generated']" 
+                                       placeholder="Commentaire du validateur..."/>
+                                <field name="validated_by" readonly="1"/>
+                                <field name="validation_date" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Envoi" name="sending" invisible="state != 'sent'">
+                            <group>
+                                <field name="sent_to" readonly="1"/>
+                                <field name="sent_by" readonly="1"/>
+                                <field name="sent_date" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_attestation_search" model="ir.ui.view">
+        <field name="name">attestation.search</field>
+        <field name="model">attestation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="purpose"/>
+                <filter string="Mes Attestations" name="my_attestations" domain="[('employee_id', '=', uid)]"/>
+                <filter string="Brouillons" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Générées" name="generated" domain="[('state', '=', 'generated')]"/>
+                <filter string="Validées" name="validated" domain="[('state', '=', 'validated')]"/>
+                <filter string="Envoyées" name="sent" domain="[('state', '=', 'sent')]"/>
+                <separator/>
+                <filter string="Attestation de Travail" name="work" domain="[('attestation_type', '=', 'work')]"/>
+                <filter string="Attestation de Salaire" name="salary" domain="[('attestation_type', '=', 'salary')]"/>
+                <filter string="Attestation d'Emploi" name="employment" domain="[('attestation_type', '=', 'employment')]"/>
+                <filter string="Certificat" name="certificate" domain="[('attestation_type', '=', 'certificate')]"/>
+                <group expand="0" string="Grouper par">
+                    <filter string="Employé" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Type d'attestation" name="group_type" context="{'group_by': 'attestation_type'}"/>
+                    <filter string="Statut" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Langue" name="group_language" context="{'group_by': 'language'}"/>
+                    <filter string="Date de génération" name="group_date" context="{'group_by': 'generation_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
